@@ -24,13 +24,6 @@ const trackData = [
   { year: 2025, value: 58.3 },
 ]
  
-const mvc = [
-  { letter: 'Q', word: 'Quality',  desc: 'A good business with competitive advantages', color: C.green },
-  { letter: 'G', word: 'Growth',   desc: 'Potential to organically grow its Free Cash Flow per share', color: C.green },
-  { letter: 'V', word: 'Value',    desc: 'Trading at a valuation that offers at least 15% CAGR', color: C.green },
-  { letter: 'M', word: 'Momentum', desc: 'The stock price shows strength and a positive trend', color: C.text },
-]
- 
 /* ── useIsMobile ─────────────────────────────────────────────── */
 function useIsMobile(bp = 640) {
   const [v, setV] = useState(false)
@@ -172,9 +165,9 @@ export default function Home() {
           borderRadius: 40, padding: '5px 16px',
           fontSize: isMobile ? 10 : 13, fontWeight: 700,
           letterSpacing: 3, textTransform: 'uppercase',
-          color: C.textDim, marginBottom: 20,
+          color: C.textDim, marginBottom: 32,
         }}>
-          Investing since 2020
+          INDEPENDENT EQUITY RESEARCH
         </div>
  
         <h1 style={{
@@ -186,11 +179,8 @@ export default function Home() {
           Mexican Investor
         </h1>
  
-        <p style={{ fontSize: isMobile ? 15 : 18, color: C.textDim, lineHeight: 1.6, marginBottom: 15 }}>
-          Stock research. Mostly micro and small-caps
-        </p>
-        <p style={{ fontSize: isMobile ? 13 : 16, color: C.textDim, marginBottom: 30 }}>
-          QGVM Methodology · Quality · Growth · Value · Momentum
+        <p style={{ fontSize: isMobile ? 15 : 18, color: C.textDim, lineHeight: 1.6, marginBottom: 30 }}>
+          We cover stock opportunities across the market through fundamental research, combining business quality, growth potential, and reasonable valuations.
         </p>
  
         {/* CAGR badge */}
@@ -215,7 +205,7 @@ export default function Home() {
           flexDirection: isMobile ? 'column' : 'row',
           alignItems: 'center', marginBottom: 20,
         }}>
-          <Link href="/investment-ideas" style={{
+          <Link href="/ratings" style={{
             padding: '12px 28px',
             background: C.accent, color: '#EEE7D7',
             fontFamily: C.sans, fontSize: isMobile ? 13 : 15,
@@ -224,30 +214,19 @@ export default function Home() {
             width: isMobile ? '100%' : 'auto', textAlign: 'center',
             boxSizing: 'border-box',
           }}>
-            Investment Ideas
-          </Link>
-          <Link href="/portfolio" style={{
-            padding: '12px 28px',
-            background: 'transparent', color: C.text,
-            fontFamily: C.sans, fontSize: isMobile ? 13 : 15,
-            fontWeight: 600, letterSpacing: 1, textTransform: 'uppercase',
-            textDecoration: 'none', border: `1.5px solid ${C.border}`,
-            borderRadius: 4, width: isMobile ? '100%' : 'auto',
-            textAlign: 'center', boxSizing: 'border-box',
-          }}>
-            My Portfolio
+            Explore Our Research & Ratings
           </Link>
         </div>
  
         {/* ── Separador suave entre CTAs y sociales ── */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: 12,
-          margin: isMobile ? '4px 0 16px' : '8px auto 20px',
+          margin: isMobile ? '4px 0 16px' : '12px auto 24px',
           maxWidth: 320,
         }}>
           <div style={{ flex: 1, height: 1, background: C.border }} />
           <span style={{ fontSize: 11, color: C.textDim, fontWeight: 600, letterSpacing: 2, textTransform: 'uppercase' }}>
-            Follow
+            Follow & Read
           </span>
           <div style={{ flex: 1, height: 1, background: C.border }} />
         </div>
@@ -273,7 +252,7 @@ export default function Home() {
             }}
           >
             <img src="/icons/x.png" style={{ height: 20, filter: 'brightness(10)' }} alt="" />
-            Follow on X
+            Follow On X
           </a>
  
           <a
@@ -292,39 +271,8 @@ export default function Home() {
             }}
           >
             <img src="/icons/substack.png" style={{ height: 20 }} alt="" />
-            Newsletter on Substack
+            Read Our Analysis
           </a>
-        </div>
-      </div>
- 
-      <div style={{ width: 60, height: 2, background: C.border, margin: '0 auto 60px' }} />
- 
-      {/* ── QGVM ── */}
-      <div style={sectionStyle}>
-        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', color: C.textDim, marginBottom: 8 }}>
-          Investment Philosophy
-        </p>
-        <h2 style={{ fontFamily: C.sans, fontSize: isMobile ? 24 : 30, fontWeight: 700, color: C.text, marginBottom: 32 }}>
-          The QGVM Methodology
-        </h2>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
-          gap: isMobile ? 10 : 12,
-        }}>
-          {mvc.map(({ letter, word, desc, color }) => (
-            <div key={letter} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 12, padding: isMobile ? '18px 16px' : '22px 18px' }}>
-              <div style={{ fontFamily: C.sans, fontSize: isMobile ? 36 : 40, fontWeight: 700, color, lineHeight: 1, marginBottom: isMobile ? 6 : 8 }}>
-                {letter}
-              </div>
-              <div style={{ fontSize: isMobile ? 13 : 18, fontWeight: 700, color: C.text, letterSpacing: 1, textTransform: 'uppercase', marginBottom: isMobile ? 0 : 6 }}>
-                {word}
-              </div>
-              {!isMobile && (
-                <div style={{ fontSize: 14, color: C.textDim, lineHeight: 1.5 }}>{desc}</div>
-              )}
-            </div>
-          ))}
         </div>
       </div>
  
@@ -333,10 +281,10 @@ export default function Home() {
       {/* ── TRACK RECORD ── */}
       <div style={sectionStyle}>
         <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', color: C.textDim, marginBottom: 8 }}>
-          Track record
+          Investment Track Record
         </p>
         <h2 style={{ fontFamily: C.sans, fontSize: isMobile ? 24 : 30, fontWeight: 700, color: C.text, marginBottom: 32 }}>
-          My Performance as an Investor
+          Historical Investment Performance
         </h2>
  
         {isMobile ? (
@@ -385,7 +333,7 @@ export default function Home() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 24, paddingTop: 20, borderTop: `1px solid ${C.border}` }}>
                 <div style={{ width: 10, height: 10, borderRadius: '50%', background: C.green, flexShrink: 0 }} />
-                <span style={{ fontSize: 13, color: C.textDim }}>Mexican Investor</span>
+                <span style={{ fontSize: 13, color: C.textDim }}>Personal Portfolio</span>
               </div>
             </div>
           </>
