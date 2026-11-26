@@ -26,19 +26,19 @@ const C = {
  
 const PAGE_SIZE = 15
  
-type SortCol = 'ticker' | 'nombre' | 'fecha_publicacion' | 'tipo_idea' | 'estatus' | 'sector' | 'precio_publicacion' | 'precioActual' | 'rendimiento'
+type SortCol = 'ticker' | 'name' | 'date' | 'marketcap' | 'rating' | 'sector' | 'entry_price' | 'precioActual' | 'rendimiento'
 type SortDir = 'asc' | 'desc'
  
-type Empresa = {
-  id: number
-  tipo_idea: string
-  estatus: string
+type Company = {
+  id: string
+  marketcap: string
+  rating: string
   ticker: string
-  nombre: string
-  pais: string
+  name: string
+  country: string
   sector: string
-  fecha_publicacion: string
-  precio_publicacion: number
+  date: string | null
+  entry_price: number | null
   precioActual?: number | null
   rendimiento?: number | null
 }
@@ -55,14 +55,14 @@ function useIsMobile(bp = 640) {
   return v
 }
  
-/* ── Estatus Badge ───────────────────────────────────────────── */
-function EstatusBadge({ estatus }: { estatus: string }) {
+/* ── Rating Badge ───────────────────────────────────────────── */
+function RatingBadge({ rating }: { rating: string }) {
   const map: Record<string, { color: string; bg: string }> = {
-    Intact: { color: C.green, bg: C.greenBg },
-    Risk:   { color: C.amber, bg: C.amberBg },
-    Broken: { color: C.red,   bg: C.redBg   },
+    Buy: { color: C.green, bg: C.greenBg },
+    Hold:   { color: C.amber, bg: C.amberBg },
+    Sell: { color: C.red,   bg: C.redBg   },
   }
-  const s = map[estatus] ?? { color: C.neutral, bg: 'transparent' }
+  const s = map[rating] ?? { color: C.neutral, bg: 'transparent' }
   return (
     <span style={{
       color: s.color,
@@ -73,7 +73,7 @@ function EstatusBadge({ estatus }: { estatus: string }) {
       fontWeight: 700,
       whiteSpace: 'nowrap',
     }}>
-      {estatus}
+      {rating}
     </span>
   )
 }
@@ -157,7 +157,7 @@ function SortableTh({
 }
  
 /* ── Lógica de ordenación ────────────────────────────────────── */
-function sortRows(rows: Empresa[], col: SortCol, dir: SortDir): Empresa[] {
+function sortRows(rows: Company[], col: SortCol, dir: SortDir): Company[] {
   return [...rows].sort((a, b) => {
     let aVal: string | number | null | undefined
     let bVal: string | number | null | undefined
@@ -168,12 +168,12 @@ function sortRows(rows: Empresa[], col: SortCol, dir: SortDir): Empresa[] {
     } else if (col === 'precioActual') {
       aVal = a.precioActual ?? -Infinity
       bVal = b.precioActual ?? -Infinity
-    } else if (col === 'precio_publicacion') {
-      aVal = Number(a.precio_publicacion)
-      bVal = Number(b.precio_publicacion)
-    } else if (col === 'fecha_publicacion') {
-      aVal = new Date(a.fecha_publicacion).getTime()
-      bVal = new Date(b.fecha_publicacion).getTime()
+    } else if (col === 'entry_price') {
+      aVal = Number(a.entry_price)
+      bVal = Number(b.entry_price)
+    } else if (col === 'date') {
+      aVal = a.date ? new Date(a.date).getTime() : 0
+      bVal = b.date ? new Date(b.date).getTime() : 0
     } else {
       aVal = (a[col] as string)?.toLowerCase() ?? ''
       bVal = (b[col] as string)?.toLowerCase() ?? ''
@@ -186,18 +186,18 @@ function sortRows(rows: Empresa[], col: SortCol, dir: SortDir): Empresa[] {
 }
  
 /* ── Page ────────────────────────────────────────────────────── */
-export default function SmallCaps() {
-  const [rows, setRows]           = useState<Empresa[]>([])
+export default function RatingsPage() {
+  const [rows, setRows]           = useState<Company[]>([])
   const [loading, setLoading]     = useState(true)
-  const [hoveredId, setHoveredId] = useState<number | null>(null)
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
  
   // Filtros
-  const [filterTipo, setFilterTipo]       = useState('')
-  const [filterEstatus, setFilterEstatus] = useState('')
+  const [filterMarketcap, setFilterMarketcap]       = useState('')
+  const [filterRating, setFilterRating] = useState('')
   const [filterSector, setFilterSector]   = useState('')
  
   // Ordenación — por defecto: fecha desc (más reciente primero)
-  const [sortCol, setSortCol] = useState<SortCol>('fecha_publicacion')
+  const [sortCol, setSortCol] = useState<SortCol>('date')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
  
   // Paginación
@@ -207,41 +207,60 @@ export default function SmallCaps() {
   const router   = useRouter()
  
   useEffect(() => {
-    async function cargarDatos() {
-      const { data } = await supabase
-        .from('tres_en_tres')
-        .select('*')
-        .order('fecha_publicacion', { ascending: false })
-      if (!data) return
-      const conPrecios = await Promise.all(
-        data.map(async (e) => {
-          const precioActual = await getPrecio(e.ticker)
-          const pub = Number(e.precio_publicacion)
-          const rendimiento =
-            precioActual != null && pub
-              ? ((precioActual - pub) / pub) * 100
-              : null
-          return { ...e, precioActual, rendimiento }
-        })
-      )
-      setRows(conPrecios)
-      setLoading(false)
+       async function fetchRatings() {
+      try {
+        const { data, error } = await supabase
+          .from('current_ratings')
+          .select('*')
+          .order('date', { ascending: false })
+
+       if (error) {
+          console.error('Error fetching ratings:', error)
+          return
+       }
+
+       if (!data) return
+
+        const conPrecios = await Promise.all(
+         data.map(async (e) => {
+            const precioActual = await getPrecio(e.ticker)
+            const pub = Number(e.entry_price)
+
+            const rendimiento =
+              precioActual != null && pub
+               ? ((precioActual - pub) / pub) * 100
+               : null
+
+            return {
+             ...e,
+              precioActual,
+              rendimiento,
+           }
+          })
+        )
+
+        setRows(conPrecios)
+      } catch (error) {
+        console.error('Unexpected error fetching ratings:', error)
+      } finally {
+       setLoading(false)
+      }
     }
-    cargarDatos()
+    fetchRatings()
   }, [])
  
   // Resetear página al cambiar filtros u ordenación
-  useEffect(() => { setPage(0) }, [filterTipo, filterEstatus, filterSector, sortCol, sortDir])
+  useEffect(() => { setPage(0) }, [filterMarketcap, filterRating, filterSector, sortCol, sortDir])
  
   // Opciones únicas para filtros
-  const tipos    = [...new Set(rows.map(e => e.tipo_idea).filter(Boolean))]
-  const estatus  = [...new Set(rows.map(e => e.estatus).filter(Boolean))]
-  const sectores = [...new Set(rows.map(e => e.sector).filter(Boolean))]
+  const marketcap    = [...new Set(rows.map(e => e.marketcap).filter(Boolean))]
+  const rating  = [...new Set(rows.map(e => e.rating).filter(Boolean))]
+  const sector = [...new Set(rows.map(e => e.sector).filter(Boolean))]
  
   // Pipeline: filtrar → ordenar → paginar
   const filtered = rows.filter(e =>
-    (!filterTipo    || e.tipo_idea === filterTipo) &&
-    (!filterEstatus || e.estatus   === filterEstatus) &&
+    (!filterMarketcap    || e.marketcap === filterMarketcap) &&
+    (!filterRating || e.rating   === filterRating) &&
     (!filterSector  || e.sector    === filterSector)
   )
   const sorted     = sortRows(filtered, sortCol, sortDir)
@@ -254,7 +273,7 @@ export default function SmallCaps() {
     ? withReturn.reduce((acc, e) => acc + e.rendimiento!, 0) / withReturn.length
     : null
  
-  const anyFilterActive = filterTipo || filterEstatus || filterSector
+  const anyFilterActive = filterMarketcap || filterRating || filterSector
  
   // Manejador de clic en cabecera: misma col invierte dirección, col nueva → desc
   function handleSort(col: SortCol) {
@@ -277,13 +296,13 @@ export default function SmallCaps() {
  
         {/* ── Encabezado ── */}
         <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', color: C.textDim, marginBottom: 15 }}>
-          Tracking shared ideas
+          Company Coverage
         </p>
         <h1 style={{ fontFamily: C.sans, fontSize: isMobile ? 28 : 36, fontWeight: 700, color: C.text, marginBottom: isMobile ? 16 : 20, lineHeight: 1.1 }}>
-          Investment Ideas
+          Stock Research
         </h1>
         <p style={{ fontSize: 16, color: C.textDim, marginBottom: isMobile ? 20 : 24, maxWidth: 600, lineHeight: 1.5 }}>
-          Click on any ticker to view the full investment thesis and related articles.
+          Click on any ticker to explore our stock coverage history and link to the research.
         </p>
         <div style={{ width: 48, height: 2, background: C.border, marginBottom: isMobile ? 24 : 32 }} />
  
@@ -294,12 +313,12 @@ export default function SmallCaps() {
             justifyContent: 'space-between', gap: 16, marginBottom: 20,
           }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
-              <FilterSelect label="Type"   value={filterTipo}    options={tipos}    onChange={setFilterTipo} />
-              <FilterSelect label="Status" value={filterEstatus} options={estatus}  onChange={setFilterEstatus} />
-              <FilterSelect label="Sector" value={filterSector}  options={sectores} onChange={setFilterSector} />
+              <FilterSelect label="Type"   value={filterMarketcap}    options={marketcap}    onChange={setFilterMarketcap} />
+              <FilterSelect label="Status" value={filterRating} options={rating}  onChange={setFilterRating} />
+              <FilterSelect label="Sector" value={filterSector}  options={sector} onChange={setFilterSector} />
               {anyFilterActive && (
                 <button
-                  onClick={() => { setFilterTipo(''); setFilterEstatus(''); setFilterSector('') }}
+                  onClick={() => { setFilterMarketcap(''); setFilterRating(''); setFilterSector('') }}
                   style={{
                     fontFamily: C.sans, fontSize: 12, fontWeight: 700, color: C.textDim,
                     background: 'transparent', border: `1px solid ${C.border}`, borderRadius: 6,
@@ -358,13 +377,13 @@ export default function SmallCaps() {
                         Ticker <SortIcon active={sortCol === 'ticker'} dir={sortDir} />
                       </th>
  
-                      <SortableTh label="Name"        col="nombre"            sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Date"        col="fecha_publicacion" sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Type"        col="tipo_idea"         sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Status"      col="estatus"           sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Name"        col="name"            sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Date"        col="date" sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Market Cap"        col="marketcap"         sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Rating"      col="rating"           sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Sector"      col="sector"            sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Entry Price" col="precio_publicacion" sortCol={sortCol} sortDir={sortDir} onSort={handleSort} align="right" />
-                      <SortableTh label="Current"     col="precioActual"      sortCol={sortCol} sortDir={sortDir} onSort={handleSort} align="right" />
+                      <SortableTh label="Coverage Price" col="entry_price" sortCol={sortCol} sortDir={sortDir} onSort={handleSort} align="right" />
+                      <SortableTh label="Current Price"     col="precioActual"      sortCol={sortCol} sortDir={sortDir} onSort={handleSort} align="right" />
                       <SortableTh label="Return"      col="rendimiento"       sortCol={sortCol} sortDir={sortDir} onSort={handleSort} align="right" />
                     </tr>
                   </thead>
@@ -384,15 +403,15 @@ export default function SmallCaps() {
                           <td style={{ ...tdBase, position: 'sticky', left: 0, background: rowBg, zIndex: 2, fontWeight: 700, fontSize: 14, color: C.accent, transition: 'background 0.15s' }}>
                             {e.ticker}
                           </td>
-                          <td style={{ ...tdBase, fontSize: 14, color: C.text }}>{e.nombre}</td>
+                          <td style={{ ...tdBase, fontSize: 14, color: C.text }}>{e.name}</td>
                           <td style={{ ...tdBase, fontSize: 13, color: C.textDim, whiteSpace: 'nowrap' }}>
-                            {new Date(e.fecha_publicacion).toLocaleDateString('es-US')}
+                            {e.date ? new Date(e.date).toLocaleDateString() : 'N/A'}
                           </td>
-                          <td style={{ ...tdBase, fontSize: 13, color: C.textDim, whiteSpace: 'nowrap' }}>{e.tipo_idea}</td>
-                          <td style={tdBase}><EstatusBadge estatus={e.estatus} /></td>
+                          <td style={{ ...tdBase, fontSize: 13, color: C.textDim, whiteSpace: 'nowrap' }}>{e.marketcap}</td>
+                          <td style={tdBase}><RatingBadge rating={e.rating} /></td>
                           <td style={{ ...tdBase, fontSize: 13, color: C.textDim }}>{e.sector}</td>
                           <td style={{ ...tdBase, fontSize: 14, color: C.text, fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                            {e.precio_publicacion}
+                            {e.entry_price}
                           </td>
                           <td style={{ ...tdBase, fontSize: 14, color: C.text, fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>
                             {e.precioActual?.toFixed(2) ?? '—'}

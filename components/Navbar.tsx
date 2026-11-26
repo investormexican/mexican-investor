@@ -67,8 +67,7 @@ export default function Navbar() {
           <div style={{ display: 'flex', gap: 32 }}>
             {[
               { href: '/',           label: 'Home'             },
-              { href: '/investment-ideas', label: 'Investment Ideas' },
-              { href: '/portfolio', label: 'Portfolio'         },
+              { href: '/ratings', label: 'Stock Research' },
             ].map(({ href, label }) => (
               <Link
                 key={href}
@@ -137,8 +136,7 @@ export default function Navbar() {
         }}>
           {[
             { href: '/',           label: 'Home'             },
-            { href: '/investment-ideas', label: 'Investment Ideas' },
-            { href: '/portfolio', label: 'Portfolio'         },
+            { href: '/ratings', label: 'Stock Research' },
           ].map(({ href, label }) => (
             <Link
               key={href}
