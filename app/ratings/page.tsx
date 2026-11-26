@@ -26,7 +26,7 @@ const C = {
  
 const PAGE_SIZE = 15
  
-type SortCol = 'ticker' | 'name' | 'date' | 'marketcap' | 'rating' | 'sector' | 'entry_price' | 'precioActual' | 'rendimiento'
+type SortCol = 'ticker' | 'name' | 'country' | 'date' | 'marketcap' | 'rating' | 'sector' | 'entry_price' | 'precioActual' | 'rendimiento'
 type SortDir = 'asc' | 'desc'
  
 type Company = {
@@ -195,6 +195,7 @@ export default function RatingsPage() {
   const [filterMarketcap, setFilterMarketcap]       = useState('')
   const [filterRating, setFilterRating] = useState('')
   const [filterSector, setFilterSector]   = useState('')
+  const [filterCountry, setFilterCountry] = useState('')
  
   // Ordenación — por defecto: fecha desc (más reciente primero)
   const [sortCol, setSortCol] = useState<SortCol>('date')
@@ -250,18 +251,20 @@ export default function RatingsPage() {
   }, [])
  
   // Resetear página al cambiar filtros u ordenación
-  useEffect(() => { setPage(0) }, [filterMarketcap, filterRating, filterSector, sortCol, sortDir])
+  useEffect(() => { setPage(0) }, [filterMarketcap, filterRating, filterSector, filterCountry, sortCol, sortDir])
  
   // Opciones únicas para filtros
   const marketcap    = [...new Set(rows.map(e => e.marketcap).filter(Boolean))]
   const rating  = [...new Set(rows.map(e => e.rating).filter(Boolean))]
   const sector = [...new Set(rows.map(e => e.sector).filter(Boolean))]
+  const countries = [...new Set(rows.map(e => e.country).filter(Boolean))].sort()
  
   // Pipeline: filtrar → ordenar → paginar
   const filtered = rows.filter(e =>
     (!filterMarketcap    || e.marketcap === filterMarketcap) &&
     (!filterRating || e.rating   === filterRating) &&
-    (!filterSector  || e.sector    === filterSector)
+    (!filterSector  || e.sector    === filterSector) &&
+    (!filterCountry || e.country === filterCountry)
   )
   const sorted     = sortRows(filtered, sortCol, sortDir)
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
@@ -273,7 +276,7 @@ export default function RatingsPage() {
     ? withReturn.reduce((acc, e) => acc + e.rendimiento!, 0) / withReturn.length
     : null
  
-  const anyFilterActive = filterMarketcap || filterRating || filterSector
+  const anyFilterActive = filterMarketcap || filterRating || filterSector || filterCountry
  
   // Manejador de clic en cabecera: misma col invierte dirección, col nueva → desc
   function handleSort(col: SortCol) {
@@ -316,9 +319,10 @@ export default function RatingsPage() {
               <FilterSelect label="Type"   value={filterMarketcap}    options={marketcap}    onChange={setFilterMarketcap} />
               <FilterSelect label="Status" value={filterRating} options={rating}  onChange={setFilterRating} />
               <FilterSelect label="Sector" value={filterSector}  options={sector} onChange={setFilterSector} />
+              <FilterSelect label="Country" value={filterCountry} options={countries} onChange={setFilterCountry} />
               {anyFilterActive && (
                 <button
-                  onClick={() => { setFilterMarketcap(''); setFilterRating(''); setFilterSector('') }}
+                  onClick={() => { setFilterMarketcap(''); setFilterRating(''); setFilterSector(''); setFilterCountry('') }}
                   style={{
                     fontFamily: C.sans, fontSize: 12, fontWeight: 700, color: C.textDim,
                     background: 'transparent', border: `1px solid ${C.border}`, borderRadius: 6,
@@ -378,9 +382,10 @@ export default function RatingsPage() {
                       </th>
  
                       <SortableTh label="Name"        col="name"            sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Date"        col="date" sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Market Cap"        col="marketcap"         sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Rating"      col="rating"           sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Date"        col="date" sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Country" col="country" sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Market Cap"        col="marketcap"         sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Sector"      col="sector"            sortCol={sortCol} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Coverage Price" col="entry_price" sortCol={sortCol} sortDir={sortDir} onSort={handleSort} align="right" />
                       <SortableTh label="Current Price"     col="precioActual"      sortCol={sortCol} sortDir={sortDir} onSort={handleSort} align="right" />
@@ -388,45 +393,84 @@ export default function RatingsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {pageRows.map((e, i) => {
-                      const isHovered = hoveredId === e.id
-                      const rowBg = isHovered ? C.bgRowHover : i % 2 ? C.bgRowAlt : C.bgRow
-                      const tdBase: React.CSSProperties = { borderBottom: `1px solid ${C.border}`, padding: '13px 16px' }
-                      return (
-                        <tr
-                          key={e.id}
-                          onClick={() => router.push('/stock/' + e.ticker)}
-                          onMouseEnter={() => setHoveredId(e.id)}
-                          onMouseLeave={() => setHoveredId(null)}
-                          style={{ background: rowBg, cursor: 'pointer', transition: 'background 0.15s' }}
-                        >
-                          <td style={{ ...tdBase, position: 'sticky', left: 0, background: rowBg, zIndex: 2, fontWeight: 700, fontSize: 14, color: C.accent, transition: 'background 0.15s' }}>
-                            {e.ticker}
-                          </td>
-                          <td style={{ ...tdBase, fontSize: 14, color: C.text }}>{e.name}</td>
-                          <td style={{ ...tdBase, fontSize: 13, color: C.textDim, whiteSpace: 'nowrap' }}>
-                            {e.date ? new Date(e.date).toLocaleDateString() : 'N/A'}
-                          </td>
-                          <td style={{ ...tdBase, fontSize: 13, color: C.textDim, whiteSpace: 'nowrap' }}>{e.marketcap}</td>
-                          <td style={tdBase}><RatingBadge rating={e.rating} /></td>
-                          <td style={{ ...tdBase, fontSize: 13, color: C.textDim }}>{e.sector}</td>
-                          <td style={{ ...tdBase, fontSize: 14, color: C.text, fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                            {e.entry_price}
-                          </td>
-                          <td style={{ ...tdBase, fontSize: 14, color: C.text, fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                            {e.precioActual?.toFixed(2) ?? '—'}
-                          </td>
-                          <td style={{ ...tdBase, fontSize: 14, fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap',
-                            color: e.rendimiento == null ? C.neutral : e.rendimiento >= 0 ? C.green : C.red,
-                          }}>
-                            {e.rendimiento != null
-                              ? (e.rendimiento > 0 ? '+' : '') + e.rendimiento.toFixed(2) + '%'
-                              : '—'}
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
+  {pageRows.map((e, i) => {
+    const isHovered = hoveredId === e.id
+    const rowBg = isHovered ? C.bgRowHover : i % 2 ? C.bgRowAlt : C.bgRow
+    const tdBase: React.CSSProperties = {
+      borderBottom: `1px solid ${C.border}`,
+      padding: '13px 16px'
+    }
+
+    return (
+      <tr
+        key={e.id}
+        onClick={() => router.push('/stock/' + e.ticker)}
+        onMouseEnter={() => setHoveredId(e.id)}
+        onMouseLeave={() => setHoveredId(null)}
+        style={{ background: rowBg, cursor: 'pointer', transition: 'background 0.15s' }}
+      >
+        {/* Ticker */}
+        <td style={{ ...tdBase, position: 'sticky', left: 0, background: rowBg, zIndex: 2, fontWeight: 700, fontSize: 14, color: C.accent, transition: 'background 0.15s' }}>
+          {e.ticker}
+        </td>
+
+        {/* Name */}
+        <td style={{ ...tdBase, fontSize: 14, color: C.text }}>
+          {e.name}
+        </td>
+
+        {/* Rating */}
+        <td style={tdBase}>
+          <RatingBadge rating={e.rating} />
+        </td>
+
+        {/* Date */}
+        <td style={{ ...tdBase, fontSize: 13, color: C.textDim, whiteSpace: 'nowrap' }}>
+          {e.date ? new Date(e.date).toLocaleDateString() : 'N/A'}
+        </td>
+
+        {/* Country */}
+        <td style={{ ...tdBase, fontSize: 13, color: C.textDim, whiteSpace: 'nowrap' }}>
+          {e.country}
+        </td>
+
+        {/* Market Cap */}
+        <td style={{ ...tdBase, fontSize: 13, color: C.textDim, whiteSpace: 'nowrap' }}>
+          {e.marketcap}
+        </td>
+
+        {/* Sector */}
+        <td style={{ ...tdBase, fontSize: 13, color: C.textDim }}>
+          {e.sector}
+        </td>
+
+        {/* Coverage Price */}
+        <td style={{ ...tdBase, fontSize: 14, color: C.text, fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>
+          {e.entry_price}
+        </td>
+
+        {/* Current Price */}
+        <td style={{ ...tdBase, fontSize: 14, color: C.text, fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>
+          {e.precioActual?.toFixed(2) ?? '—'}
+        </td>
+
+        {/* Return */}
+        <td style={{
+          ...tdBase,
+          fontSize: 14,
+          fontWeight: 700,
+          textAlign: 'right',
+          whiteSpace: 'nowrap',
+          color: e.rendimiento == null ? C.neutral : e.rendimiento >= 0 ? C.green : C.red,
+        }}>
+          {e.rendimiento != null
+            ? (e.rendimiento > 0 ? '+' : '') + e.rendimiento.toFixed(2) + '%'
+            : '—'}
+        </td>
+      </tr>
+    )
+  })}
+</tbody>
                 </table>
               </div>
             </div>
