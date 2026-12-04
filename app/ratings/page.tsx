@@ -58,9 +58,11 @@ function useIsMobile(bp = 640) {
 /* ── Rating Badge ───────────────────────────────────────────── */
 function RatingBadge({ rating }: { rating: string }) {
   const map: Record<string, { color: string; bg: string }> = {
-    Buy: { color: C.green, bg: C.greenBg },
-    Hold:   { color: C.amber, bg: C.amberBg },
-    Sell: { color: C.red,   bg: C.redBg   },
+     'Strong Buy':  { color: '#075C38', bg: '#C5D8C7' },
+      'Buy':         { color: C.green, bg: C.greenBg },
+      'Hold':        { color: C.amber, bg: C.amberBg },
+      'Sell':        { color: C.red, bg: C.redBg },
+      'Strong Sell': { color: '#7A1010', bg: '#E5C5C0' },
   }
   const s = map[rating] ?? { color: C.neutral, bg: 'transparent' }
   return (
