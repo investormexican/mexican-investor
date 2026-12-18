@@ -3,7 +3,7 @@ import { useLayoutEffect, useState } from 'react'
 import Link from 'next/link'
 
 const C = {
-  accent: '#244143',
+  accent: '#0C1F2D',
   sans: "var(--font-dm-sans), 'Helvetica Neue', sans-serif",
 }
 
@@ -33,7 +33,7 @@ export default function Navbar() {
       top: 0,
       zIndex: 100,
       background: C.accent,
-      borderBottom: '1px solid #1a3130'
+      borderBottom: '1px solid #1A303D'
     }}>
       <div style={{
         padding: isMobile ? '0 16px' : '0 48px',
@@ -50,7 +50,7 @@ export default function Navbar() {
               style={{ height: isMobile ? 20 : 28, width: 'auto', flexShrink: 0 }}
             />
             <span style={{
-              color: '#EEE7D7',
+              color: '#FCF9F4',
               fontFamily: C.sans,
               fontSize: isMobile ? 16 : 30,
               letterSpacing: isMobile ? 1 : 2,
@@ -67,13 +67,13 @@ export default function Navbar() {
           <div style={{ display: 'flex', gap: 32 }}>
             {[
               { href: '/',           label: 'Home'             },
-              { href: '/ratings', label: 'Stock Research' },
+              { href: '/ratings', label: 'Stock Ratings' },
             ].map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
                 style={{
-                  color: '#a0b8b4',
+                  color: '#D0D9DC',
                   borderBottom: '2px solid transparent',
                   textDecoration: 'none',
                   fontSize: 15,
@@ -113,7 +113,7 @@ export default function Navbar() {
                   display: 'block',
                   width: 22,
                   height: 2,
-                  background: '#EEE7D7',
+                  background: '#FCF9F4',
                   borderRadius: 2,
                   opacity: open && i === 1 ? 0 : 1,
                   transition: 'opacity 0.2s',
@@ -128,7 +128,7 @@ export default function Navbar() {
       {isMobile && open && (
         <div style={{
           background: C.accent,
-          borderTop: '1px solid #1a3130',
+          borderTop: '1px solid #1A303D',
           padding: '12px 16px 16px',
           display: 'flex',
           flexDirection: 'column',
@@ -136,14 +136,14 @@ export default function Navbar() {
         }}>
           {[
             { href: '/',           label: 'Home'             },
-            { href: '/ratings', label: 'Stock Research' },
+            { href: '/ratings', label: 'Stock Ratings' },
           ].map(({ href, label }) => (
             <Link
               key={href}
               href={href}
               onClick={() => setOpen(false)}
               style={{
-                color: '#EEE7D7',
+                color: '#FCF9F4',
                 textDecoration: 'none',
                 fontSize: 15,
                 letterSpacing: 2,

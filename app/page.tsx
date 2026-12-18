@@ -4,14 +4,14 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
  
 const C = {
-  bg: '#EEE7D7',
-  bgCard: '#E5DCC8',
-  border: '#C9BFA8',
-  text: '#244143',
-  textDim: '#5a7a6e',
+  bg: '#FCF9F4',
+  bgCard: '#F3EEE6',
+  border: '#DDD5C9',
+  text: '#0C1F2D',
+  textDim: '#647780',
   green: '#1a5c3a',
   red: '#8b2020',
-  accent: '#244143',
+  accent: '#0C1F2D',
   sans: "var(--font-dm-sans), 'Helvetica Neue', sans-serif",
 }
  
@@ -167,37 +167,22 @@ export default function Home() {
           letterSpacing: 3, textTransform: 'uppercase',
           color: C.textDim, marginBottom: 32,
         }}>
-          INDEPENDENT EQUITY RESEARCH
+          FUNDAMENTAL INVESTING
         </div>
  
         <h1 style={{
           fontFamily: C.sans,
-          fontSize: isMobile ? 36 : 'clamp(40px, 7vw, 60px)',
+          fontSize: isMobile ? 32 : 'clamp(36px, 5.5vw, 48px)',
           fontWeight: 700, lineHeight: 1.1,
           color: C.text, marginBottom: 15,
         }}>
           Mexican Investor
         </h1>
- 
+        
         <p style={{ fontSize: isMobile ? 15 : 18, color: C.textDim, lineHeight: 1.6, marginBottom: 30 }}>
-          We cover stock opportunities across the market through fundamental research, combining business quality, growth potential, and reasonable valuations.
+          Independent equity research | Part of Guardian Research
         </p>
- 
-        {/* CAGR badge */}
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: 8,
-          background: C.bgCard, border: `1px solid ${C.border}`,
-          borderRadius: 40, padding: isMobile ? '8px 14px' : '10px 22px',
-          fontWeight: 700, fontSize: isMobile ? 13 : 15,
-          marginBottom: 36, flexWrap: 'wrap', justifyContent: 'center',
-        }}>
-          <span style={{ background: C.green, color: '#EEE7D7', borderRadius: 20, padding: '3px 10px', fontSize: isMobile ? 12 : 15 }}>
-            CAGR 28.7%
-          </span>
-          <span style={{ color: C.textDim }}>vs</span>
-          <span style={{ color: C.textDim }}>S&amp;P 500 15.1%</span>
-          <span style={{ color: C.green }}>+13.6 pp</span>
-        </div>
+
  
         {/* ── CTAs principales ── */}
         <div style={{
@@ -214,7 +199,7 @@ export default function Home() {
             width: isMobile ? '100%' : 'auto', textAlign: 'center',
             boxSizing: 'border-box',
           }}>
-            Explore Our Research & Ratings
+            Explore Our Ratings
           </Link>
         </div>
  
@@ -226,14 +211,14 @@ export default function Home() {
         }}>
           <div style={{ flex: 1, height: 1, background: C.border }} />
           <span style={{ fontSize: 11, color: C.textDim, fontWeight: 600, letterSpacing: 2, textTransform: 'uppercase' }}>
-            Follow & Read
+            Follow & Connect
           </span>
           <div style={{ flex: 1, height: 1, background: C.border }} />
         </div>
  
         {/* ── Botones sociales — grandes y prominentes ── */}
         <div style={{
-          display: 'flex', gap: 12, justifyContent: 'center',
+          display: 'flex', gap: 15, justifyContent: 'center',
           flexDirection: isMobile ? 'column' : 'row',
           alignItems: 'center',
         }}>
@@ -273,6 +258,26 @@ export default function Home() {
             <img src="/icons/substack.png" style={{ height: 20 }} alt="" />
             Read Our Analysis
           </a>
+
+            <a
+            href="https://whop.com/guardianresearch/guardian-discord/?a=gustavogr"
+             target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                gap: 10, padding: isMobile ? '13px 24px' : '14px 32px',
+                background: C.bgCard, color: C.text,
+                fontFamily: C.sans, fontSize: isMobile ? 14 : 16,
+                fontWeight: 700, textDecoration: 'none',
+                border: `1.5px solid ${C.border}`, borderRadius: 8,
+                width: isMobile ? '100%' : 'auto',
+                boxSizing: 'border-box', letterSpacing: 0.5,
+              }}
+            >
+              <img src="/icons/discord.png" style={{ height: 20 }} alt="" />
+              Join Our Discord
+            </a>
+
         </div>
       </div>
  
@@ -281,10 +286,10 @@ export default function Home() {
       {/* ── TRACK RECORD ── */}
       <div style={sectionStyle}>
         <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', color: C.textDim, marginBottom: 8 }}>
-          Investment Track Record
+          Personal Portfolio Track Record
         </p>
         <h2 style={{ fontFamily: C.sans, fontSize: isMobile ? 24 : 30, fontWeight: 700, color: C.text, marginBottom: 32 }}>
-          Historical Investment Performance
+          Mexican Investor Historical Performance
         </h2>
  
         {isMobile ? (
@@ -333,7 +338,7 @@ export default function Home() {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 24, paddingTop: 20, borderTop: `1px solid ${C.border}` }}>
                 <div style={{ width: 10, height: 10, borderRadius: '50%', background: C.green, flexShrink: 0 }} />
-                <span style={{ fontSize: 13, color: C.textDim }}>Personal Portfolio</span>
+                <span style={{ fontSize: 13, color: C.textDim }}> My Personal Portfolio</span>
               </div>
             </div>
           </>

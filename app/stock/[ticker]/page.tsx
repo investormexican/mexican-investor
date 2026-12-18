@@ -7,11 +7,11 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 
 const C = {
-  bg: '#EEE7D7',
-  bgCard: '#E5DCC8',
-  border: '#C9BFA8',
-  text: '#244143',
-  textDim: '#5a7a6e',
+  bg: '#FCF9F4',
+  bgCard: '#F3EEE6',
+  border: '#DDD5C9',
+  text: '#0C1F2D',
+  textDim: '#647780',
   green: '#1a5c3a',
   greenBg: 'rgba(26,92,58,0.10)',
   red: '#8b2020',
@@ -19,7 +19,7 @@ const C = {
   amber: '#92620a',
   amberBg: 'rgba(146,98,10,0.10)',
   neutral: '#6b7280',
-  accent: '#244143',
+  accent: '#0C1F2D',
   sans: "var(--font-dm-sans), 'Helvetica Neue', sans-serif",
 }
 

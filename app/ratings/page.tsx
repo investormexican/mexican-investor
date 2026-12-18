@@ -5,14 +5,14 @@ import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
  
 const C = {
-  bg: '#EEE7D7',
-  bgCard: '#E5DCC8',
-  bgRow: '#EEE7D7',
-  bgRowAlt: '#E8E1CE',
-  bgRowHover: '#DDD5C0',
-  border: '#C9BFA8',
-  text: '#244143',
-  textDim: '#5a7a6e',
+  bg: '#FCF9F4',
+  bgCard: '#F3EEE6',
+  bgRow: '#FCF9F4',
+  bgRowAlt: '#F3EEE6',
+  bgRowHover: '#EAE3D9',
+  border: '#DDD5C9',
+  text: '#0C1F2D',
+  textDim: '#647780',
   green: '#1a5c3a',
   greenBg: 'rgba(26,92,58,0.10)',
   red: '#8b2020',
@@ -20,7 +20,7 @@ const C = {
   amber: '#92620a',
   amberBg: 'rgba(146,98,10,0.10)',
   neutral: '#6b7280',
-  accent: '#244143',
+  accent: '#0C1F2D',
   sans: "var(--font-dm-sans), 'Helvetica Neue', sans-serif",
 }
  
@@ -58,11 +58,11 @@ function useIsMobile(bp = 640) {
 /* ── Rating Badge ───────────────────────────────────────────── */
 function RatingBadge({ rating }: { rating: string }) {
   const map: Record<string, { color: string; bg: string }> = {
-     'Strong Buy':  { color: '#075C38', bg: '#C5D8C7' },
+      'Strong Buy':  { color: C.green, bg: C.greenBg },
       'Buy':         { color: C.green, bg: C.greenBg },
       'Hold':        { color: C.amber, bg: C.amberBg },
       'Sell':        { color: C.red, bg: C.redBg },
-      'Strong Sell': { color: '#7A1010', bg: '#E5C5C0' },
+      'Strong Sell': { color: C.red, bg: C.redBg },
   }
   const s = map[rating] ?? { color: C.neutral, bg: 'transparent' }
   return (
@@ -494,7 +494,7 @@ export default function RatingsPage() {
                     {Array.from({ length: totalPages }, (_, i) => (
                       <button
                         key={i} onClick={() => setPage(i)}
-                        style={{ fontFamily: C.sans, fontSize: 13, fontWeight: 700, color: i === page ? '#EEE7D7' : C.textDim, background: i === page ? C.accent : C.bgCard, border: `1px solid ${i === page ? C.accent : C.border}`, borderRadius: 6, width: 32, height: 32, cursor: 'pointer' }}
+                        style={{ fontFamily: C.sans, fontSize: 13, fontWeight: 700, color: i === page ? '#FCF9F4' : C.textDim, background: i === page ? C.accent : C.bgCard, border: `1px solid ${i === page ? C.accent : C.border}`, borderRadius: 6, width: 32, height: 32, cursor: 'pointer' }}
                       >
                         {i + 1}
                       </button>
